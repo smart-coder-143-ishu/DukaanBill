@@ -835,7 +835,7 @@ fun HistoryScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         val go = LocalNav.current
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 28.dp, bottom = 12.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 35.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
