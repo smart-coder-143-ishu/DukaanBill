@@ -21,6 +21,7 @@ jobs:
           [ -f "Dao.kt" ] && cp -f Dao.kt DukaanBill/app/src/main/java/com/dukaanbill/app/data/Dao.kt
           [ -f "AppViewModel.kt" ] && cp -f AppViewModel.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/AppViewModel.kt
           [ -f "Screens.kt" ] && cp -f Screens.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/Screens.kt
+          [ -f "Strings.kt" ] && cp -f Strings.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/Strings.kt
 
           echo "android.useAndroidX=true" > DukaanBill/gradle.properties
           echo "org.gradle.jvmargs=-Xmx3g" >> DukaanBill/gradle.properties
