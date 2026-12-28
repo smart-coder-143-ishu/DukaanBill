@@ -9,11 +9,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
+
+      - name: Unzip project and apply updates
         run: |
-          unzip -q DukaanBill_Starter_Project.zip
+          if [ -f "DukaanBill_Starter_Project.zip" ]; then
+            unzip -qo DukaanBill_Starter_Project.zip
+          fi
+
+          # Agar repo ke root mein direct updated .kt files hain to wo replace ho jayengi
+          [ -f "Entities.kt" ] && cp -f Entities.kt DukaanBill/app/src/main/java/com/dukaanbill/app/data/Entities.kt
+          [ -f "Dao.kt" ] && cp -f Dao.kt DukaanBill/app/src/main/java/com/dukaanbill/app/data/Dao.kt
+          [ -f "AppViewModel.kt" ] && cp -f AppViewModel.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/AppViewModel.kt
+          [ -f "Screens.kt" ] && cp -f Screens.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/Screens.kt
+
           echo "android.useAndroidX=true" > DukaanBill/gradle.properties
           echo "org.gradle.jvmargs=-Xmx3g" >> DukaanBill/gradle.properties
+
       - name: Use private signing key (optional)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -24,17 +35,21 @@ jobs:
           else
             echo "No KEYSTORE_BASE64 secret - using bundled key"
           fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Prepare Android SDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Build debug APK
         working-directory: DukaanBill
         env:
@@ -45,10 +60,9 @@ jobs:
           ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
           ADMOB_APP_OPEN_ID: ${{ vars.ADMOB_APP_OPEN_ID }}
         run: gradle assembleDebug --no-daemon --stacktrace
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DukaanBill-debug-apk
           path: DukaanBill/app/build/outputs/apk/debug/*.apk
-
-          
