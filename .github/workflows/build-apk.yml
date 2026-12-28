@@ -50,4 +50,5 @@ jobs:
         with:
           name: DukaanBill-debug-apk
           path: DukaanBill/app/build/outputs/apk/debug/*.apk
+
           
