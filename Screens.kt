@@ -138,11 +138,10 @@ fun HomeScreen(vm: AppViewModel) {
         ) {
             Text(t("recent_bills"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (recentBills.isNotEmpty()) {
-                TextButton(
-                    onClick = { vm.clearRecentBills() },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                IconButton(
+                    onClick = { vm.clearRecentBills() }
                 ) {
-                    Text("Clear recent", color = Bad, style = MaterialTheme.typography.labelLarge)
+                    Icon(Icons.Default.DeleteSweep, contentDescription = t("clear_recent"), tint = Bad)
                 }
             }
         }
@@ -708,7 +707,7 @@ fun KhataScreen(vm: AppViewModel) {
         var st by remember(c) { mutableStateOf(c.state) }
         AlertDialog(
             onDismissRequest = { editCust = null }, shape = RoundedCornerShape(28.dp),
-            title = { Text("Customer edit karein", fontWeight = FontWeight.Bold) },
+            title = { Text(t("edit_customer"), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Field(t("name"), n, { n = it })
@@ -733,13 +732,13 @@ fun KhataScreen(vm: AppViewModel) {
         val hasDue = c.balanceDue > 0.009
         AlertDialog(
             onDismissRequest = { deleteCust = null }, shape = RoundedCornerShape(28.dp),
-            title = { Text("Customer delete karein?", fontWeight = FontWeight.Bold) },
+            title = { Text(t("delete_customer_q"), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Kya aap \"${c.name}\" ko delete karna chahte hain?")
+                    Text(tr("delete_customer_msg", lang).format(c.name))
                     if (hasDue) {
                         Text(
-                            "Chetavni: Is customer par ${money(c.balanceDue)} udhaar baaki hai! Delete karne par iska khata record hat jayega.",
+                            tr("delete_customer_due_warn", lang).format(money(c.balanceDue)),
                             color = Bad, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -749,7 +748,7 @@ fun KhataScreen(vm: AppViewModel) {
                 Button(
                     onClick = { vm.deleteCustomer(c); deleteCust = null },
                     colors = ButtonDefaults.buttonColors(containerColor = Bad)
-                ) { Text("Haan, delete karein") }
+                ) { Text(t("yes_delete")) }
             },
             dismissButton = { TextButton(onClick = { deleteCust = null }) { Text(t("cancel")) } }
         )
@@ -787,6 +786,7 @@ private fun RowScope.SummaryCard(title: String, count: Int, amount: Double, colo
 
 @Composable
 fun HistoryScreen(vm: AppViewModel) {
+    val lang = LocalLang.current
     val list by vm.bills.collectAsState()
     val f by vm.historyFilter.collectAsState()
     var q by remember { mutableStateOf("") }
@@ -801,15 +801,15 @@ fun HistoryScreen(vm: AppViewModel) {
     deleteOne?.let { b ->
         AlertDialog(
             onDismissRequest = { deleteOne = null }, shape = RoundedCornerShape(28.dp),
-            title = { Text("Bill delete karein?", fontWeight = FontWeight.Bold) },
+            title = { Text(t("delete_bill_q"), fontWeight = FontWeight.Bold) },
             text = {
-                Text("Kya aap Bill #%05d (${money(b.total)}) ko delete karna chahte hain?\n\nChetavni: Isse aapka hisaab, report, stock aur customer ka khata bhi badlega (stock wapas judega aur baaki udhaar theek hoga).".format(b.id))
+                Text(tr("delete_bill_msg", lang).format(b.id, money(b.total)))
             },
             confirmButton = {
                 Button(
                     onClick = { vm.deleteBillFromHistory(b.id); deleteOne = null },
                     colors = ButtonDefaults.buttonColors(containerColor = Bad)
-                ) { Text("Haan, delete karein") }
+                ) { Text(t("yes_delete")) }
             },
             dismissButton = { TextButton(onClick = { deleteOne = null }) { Text(t("cancel")) } }
         )
@@ -818,34 +818,34 @@ fun HistoryScreen(vm: AppViewModel) {
     if (clearAllAsk) {
         AlertDialog(
             onDismissRequest = { clearAllAsk = false }, shape = RoundedCornerShape(28.dp),
-            title = { Text("Poori history clear karein?", fontWeight = FontWeight.Bold) },
+            title = { Text(t("clear_all_q"), fontWeight = FontWeight.Bold) },
             text = {
-                Text("Kya aap saare ${list.size} bills ko delete karna chahte hain?\n\nChetavni: Isse poora hisaab, report, stock aur customers ka khata badlega (har bill ka stock wapas judega aur baaki udhaar theek hoga).")
+                Text(tr("clear_all_msg", lang).format(list.size))
             },
             confirmButton = {
                 Button(
                     onClick = { vm.clearAllBillHistory(); clearAllAsk = false },
                     colors = ButtonDefaults.buttonColors(containerColor = Bad)
-                ) { Text("Haan, poori history clear") }
+                ) { Text(t("yes_clear_all")) }
             },
             dismissButton = { TextButton(onClick = { clearAllAsk = false }) { Text(t("cancel")) } }
         )
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { ScreenTitle(t("history_title")) }
+        val go = LocalNav.current
+        Row(
+            Modifier.fillMaxWidth().padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.weight(1f)) { ScreenTitle(t("history_title"), showSettings = false) }
             if (list.isNotEmpty()) {
-                OutlinedButton(
-                    onClick = { clearAllAsk = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Bad),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.DeleteSweep, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Clear all", style = MaterialTheme.typography.labelLarge)
+                IconButton(onClick = { clearAllAsk = true }) {
+                    Icon(Icons.Default.DeleteSweep, contentDescription = t("clear_all"), tint = Bad)
                 }
+            }
+            IconButton(onClick = { go("settings") }) {
+                Icon(Icons.Default.Settings, contentDescription = t("settings"))
             }
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
