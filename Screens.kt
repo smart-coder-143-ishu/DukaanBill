@@ -834,18 +834,20 @@ fun HistoryScreen(vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         val go = LocalNav.current
-        Row(
-            Modifier.fillMaxWidth().padding(end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(Modifier.weight(1f)) { ScreenTitle(t("history_title"), showSettings = false) }
-            if (list.isNotEmpty()) {
-                IconButton(onClick = { clearAllAsk = true }) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = t("clear_all"), tint = Bad)
+        Box(Modifier.fillMaxWidth()) {
+            ScreenTitle(t("history_title"), showSettings = false)
+            Row(
+                Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (list.isNotEmpty()) {
+                    IconButton(onClick = { clearAllAsk = true }) {
+                        Icon(Icons.Default.DeleteSweep, contentDescription = t("clear_all"), tint = Bad)
+                    }
                 }
-            }
-            IconButton(onClick = { go("settings") }) {
-                Icon(Icons.Default.Settings, contentDescription = t("settings"))
+                IconButton(onClick = { go("settings") }) {
+                    Icon(Icons.Default.Settings, contentDescription = t("settings"))
+                }
             }
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
