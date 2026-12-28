@@ -14,6 +14,16 @@ jobs:
           unzip -q DukaanBill_Starter_Project.zip
           echo "android.useAndroidX=true" > DukaanBill/gradle.properties
           echo "org.gradle.jvmargs=-Xmx3g" >> DukaanBill/gradle.properties
+      - name: Use private signing key (optional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > DukaanBill/app/dukaanbill.p12
+            echo "Using private keystore from secrets"
+          else
+            echo "No KEYSTORE_BASE64 secret - using bundled key"
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,9 +37,17 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         working-directory: DukaanBill
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+          ADMOB_APP_OPEN_ID: ${{ vars.ADMOB_APP_OPEN_ID }}
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DukaanBill-debug-apk
           path: DukaanBill/app/build/outputs/apk/debug/*.apk
+          
