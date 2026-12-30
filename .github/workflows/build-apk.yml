@@ -1,28 +1,16 @@
 name: Build Android APK
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
-
+  
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project and apply updates
+      - name: Unzip project
         run: |
-          if [ -f "DukaanBill_Starter_Project.zip" ]; then
-            unzip -qo DukaanBill_Starter_Project.zip
-          fi
-
-          # Agar repo ke root mein direct updated .kt files hain to wo replace ho jayengi
-          [ -f "Entities.kt" ] && cp -f Entities.kt DukaanBill/app/src/main/java/com/dukaanbill/app/data/Entities.kt
-          [ -f "Dao.kt" ] && cp -f Dao.kt DukaanBill/app/src/main/java/com/dukaanbill/app/data/Dao.kt
-          [ -f "AppViewModel.kt" ] && cp -f AppViewModel.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/AppViewModel.kt
-          [ -f "Screens.kt" ] && cp -f Screens.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/Screens.kt
-          [ -f "Strings.kt" ] && cp -f Strings.kt DukaanBill/app/src/main/java/com/dukaanbill/app/ui/Strings.kt
-
+          unzip -qo DukaanBill_Starter_Project.zip
           echo "android.useAndroidX=true" > DukaanBill/gradle.properties
           echo "org.gradle.jvmargs=-Xmx3g" >> DukaanBill/gradle.properties
 
