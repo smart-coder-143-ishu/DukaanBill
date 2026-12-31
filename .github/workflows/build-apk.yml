@@ -15,7 +15,11 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip -qo DukaanBill_Starter_Project.zip
+          rm -rf DukaanBill DukaanBill_tmp
+          mkdir -p DukaanBill
+          unzip -qo DukaanBill_Starter_Project.zip -d DukaanBill_tmp
+          mv DukaanBill_tmp/DukaanBill_Starter_Project/DukaanBill/* DukaanBill/
+          rm -rf DukaanBill_tmp
           echo "android.useAndroidX=true" > DukaanBill/gradle.properties
           echo "org.gradle.jvmargs=-Xmx3g" >> DukaanBill/gradle.properties
 
